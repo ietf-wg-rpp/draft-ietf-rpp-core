@@ -127,7 +127,7 @@ RPP-Authorization: authinfo value=TXkgU2VjcmV0IFRva2Vu, roid=REG-123
 
 This document defines the `RPP-Svtrid`, `RPP-Cltrid`, `RPP-Code`, `RPP-Queue-Size` and `RPP-Profile` response header fields.
 
-- `RPP-Svtrid`: A server-assigned transaction identifier. The server MUST include this header field in every response, providing a unique, server-side audit-trail reference for the processed request. In the EPP Compatibility Profile, this header field is used to carry the `svTRID` element value. Because the EPP `svTRID` element syntax differs from the String type defined in [@!RFC9651, Section 3], `RPP-Svtrid` MUST NOT be defined as a Structured Field
+- `RPP-Svtrid`: A server-assigned transaction identifier. The server MUST include this header field in every response, providing a unique, server-side audit-trail reference for the processed request. In the EPP Compatibility Profile, this header field is used to carry the `svTRID` element value. Because the EPP `svTRID` element syntax differs from the String type defined in [@!RFC9651, Section 3], `RPP-Svtrid` is not defined as a Structured Field
 
 Example response including the `RPP-Svtrid` header field:
 
