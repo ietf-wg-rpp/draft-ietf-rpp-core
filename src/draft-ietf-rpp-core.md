@@ -140,7 +140,7 @@ RPP-Code: 01000
 
 ```
 
-- `RPP-Cltrid`: The server MUST echo the client transaction identifier when received in a request back to the client in this response header field. This allows the client to correlate responses to their originating requests. In the EPP Compatibility Profile, this header field is used to carry the `clTRID` element value. Because the EPP `clTRID` element syntax differs from the String type defined in [@!RFC9651, Section 3], `RPP-Cltrid` MUST NOT be defined as a Structured Field.
+- `RPP-Cltrid`: The server MUST echo the client transaction identifier when received in a request back to the client in this response header field. This allows the client to correlate responses to their originating requests. In the EPP Compatibility Profile, this header field is used to carry the `clTRID` element value. Because the EPP `clTRID` element syntax differs from the String type defined in [@!RFC9651, Section 3], `RPP-Cltrid` is not defined as a Structured Field.
 
 Example response including the `RPP-Cltrid` header field:
 
