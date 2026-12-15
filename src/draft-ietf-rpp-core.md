@@ -201,36 +201,9 @@ An RPP client MUST NOT follow a response with any other redirection status code,
 
 When an error occurs that prevents processing of the requested action, an RPP server MUST respond using a Problem Detail
 document [@!RFC9457] detailing what went wrong, or what was not acceptable to the server.
-The `type` field MUST be the `urn:ietf:params:rpp:error` URN.
-The `status` field MUST reflect the HTTP status code.
-The document MUST contain an `errors` element, as a list of objects detailing individual errors.
+The Problem Detail document is the representation of the Problem Detail Object, and its `errors` elements are the representation of the Error Object, both defined in [@!I-D.ietf-rpp-data-objects].
 
-This document consists of the following fields:
-
-`type`
-: (required, string) This field MUST always contain the fixed string value `urn:ietf:params:rpp:error` to indicate that this is an RPP Problem Detail response.
-
-`title`
-: (required, string) A short human-readable description of the Problem Detail type.
-
-`errors`
-: (optional, array of error objects) MUST contain objects detailing information about the specific errors that occurred, including optional references to which values in the original request were not acceptable to the server.
-
-The `error` object consists of the following fields:
-
-`type`
-: (required, string) This field SHOULD be a URI that identifies the error type. This URI MAY be dereferenceable to obtain human-readable documentation about the error type.
-
-`result`
-: (required, string) This field MUST contain the RPP result code associated with the error.
-
-`paths`
-: (optional, list of strings) The JSONPath [@!RFC9535] to the value(s) in the request that caused the error. This field MAY be omitted if no specific value in the request can be identified as the cause of the error.
-
-`reason`
-: (required, string) A human-readable detailed description of the error.
-
-RPP specifications and/or extensions MAY add extension fields to the error object, to convey additional information about the causes of the error. For example, to indicate the account balance on a billing failure, the following Problem Detail response could be used:
+The `errors` element lists the individual errors. Extensions MAY add data elements to the Error Object, and MAY define new Error Objects, as described in [@!I-D.ietf-rpp-data-objects]. For example, to indicate the account balance on a billing failure, the following Problem Detail response could be used:
 
 ```json
 {
@@ -1644,6 +1617,7 @@ An RPP client MUST verify the identity of the RPP server, as described in [@!HTT
 
 ## Version ietf-rpp-core-01 to ietf-rpp-core-02
 
+- Moved the Problem Detail error model to [@!I-D.ietf-rpp-data-objects] (#Issue 203)
 - Made the `RPP-Cltrid` header field optional for clients, changing the requirement from MUST to MAY (Issue #190)
 
 ## Version ietf-rpp-core-00 to ietf-rpp-core-01
