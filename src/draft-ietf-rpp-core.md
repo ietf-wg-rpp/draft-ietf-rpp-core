@@ -199,45 +199,27 @@ An RPP client MUST NOT follow a response with any other redirection status code,
 
 # Problem Detail Responses for Errors {#problem-detail}
 
-When an error occurs that prevents processing of the requested action, an RPP server MUST respond using a Problem Detail
-document [@!RFC9457] detailing what went wrong, or what was not acceptable to the server.
-The `type` field MUST be the `urn:ietf:params:rpp:error` URN.
-The `status` field MUST reflect the HTTP status code.
-The document MUST contain an `errors` element, as a list of objects detailing individual errors.
+When an error occurs that prevents processing of the requested operation, an RPP server MUST respond using a Problem Detail document [@!RFC9457] detailing what went wrong. The `type` field MUST be a URN with the fixed value `urn:ietf:params:rpp:error`. The response MUST contain an `rpp_errors` element, this is an array containing one or more Error Object(s) defined in [@!I-D.ietf-rpp-data-objects].
 
-This document consists of the following fields:
+Problem Detail required members:
 
 `type`
-: (required, string) This field MUST always contain the fixed string value `urn:ietf:params:rpp:error` to indicate that this is an RPP Problem Detail response.
+: (string) This field MUST always contain the fixed string value `urn:ietf:params:rpp:error` to indicate that this is an RPP Problem Detail response.
 
 `title`
-: (required, string) A short human-readable description of the Problem Detail type.
+: (string) A short human-readable description of the Problem Detail type.
 
-`errors`
-: (optional, array of error objects) MUST contain objects detailing information about the specific errors that occurred, including optional references to which values in the original request were not acceptable to the server.
+`rpp_errors`
+: (array of Error Objects) MUST contain one or more Error Object or extension objects.
 
-The `error` object consists of the following fields:
-
-`type`
-: (required, string) This field SHOULD be a URI that identifies the error type. This URI MAY be dereferenceable to obtain human-readable documentation about the error type.
-
-`result`
-: (required, string) This field MUST contain the RPP result code associated with the error.
-
-`paths`
-: (optional, list of strings) The JSONPath [@!RFC9535] to the value(s) in the request that caused the error. This field MAY be omitted if no specific value in the request can be identified as the cause of the error.
-
-`reason`
-: (required, string) A human-readable detailed description of the error.
-
-RPP specifications and/or extensions MAY add extension fields to the error object, to convey additional information about the causes of the error. For example, to indicate the account balance on a billing failure, the following Problem Detail response could be used:
+RPP specifications or extensions MAY add extension fields to the Problem Detail or Error Object, to convey additional information about the causes of the error. Or define new Error Object subtypes that extend the base Error Object with additional fields, as needed. These extension fields can appear alongside the standard fields in the Problem Detail or Error Object. For example, to indicate the account balance on a billing failure, the following Problem Detail response, using extension fields `balance` and `action_cost`, could be used:
 
 ```json
 {
   "type": "urn:ietf:params:rpp:error",
   "title": "RPP Error",
-  "errors": [{
-    "type": "https://rpp.example/problems/billing/billing-failure",
+  "rpp_errors": [{
+    "@type": "error",
     "result": "02104",
     "reason": "Not enough balance on account to create domain",
     "balance": 10.0,
@@ -246,23 +228,24 @@ RPP specifications and/or extensions MAY add extension fields to the error objec
 }
 ```
 
-Problem Detail response containing multiple errors for a domain create request using an invalid domain name (_$.example), JSONPaths are specified in the error objects to indicate which value in the request caused the error:
+Problem Detail response containing multiple errors for a domain create request using an invalid domain name (_$.example), JSONPaths are specified in the error objects to indicate which value in the request caused the error. There are two errors in this example, one for invalid characters and one for invalid length, the latter being an extension error.
 
 ```json
 {
   "type": "urn:ietf:params:rpp:error",
   "title": "RPP Error",
-  "errors": [{
-    "type": "https://rpp.example/problems/domains/domain-syntax",
+  "rpp_errors": [{
+    "@type": "error",
     "result": "02005",
     "paths": ["$.domain.name"],
     "reason": "Invalid character(s) in domain name"
   },
   {
-    "type": "https://rpp.example/problems/domains/domain-allowed-length",
+    "@type": "extensionError",
     "result": "02004",
     "paths": ["$.domain.name"],
-    "reason": "Domain name length must be between 3 and 63 characters"
+    "reason": "Domain name length must be between 3 and 63 characters",
+    "extension_field_example": "value"
   }]
 }
 ```
@@ -1644,6 +1627,7 @@ An RPP client MUST verify the identity of the RPP server, as described in [@!HTT
 
 ## Version ietf-rpp-core-01 to ietf-rpp-core-02
 
+- Moved the Problem Detail error model to [@!I-D.ietf-rpp-data-objects] (#Issue 203)
 - Made the `RPP-Cltrid` header field optional for clients, changing the requirement from MUST to MAY (Issue #190)
 
 ## Version ietf-rpp-core-00 to ietf-rpp-core-01
