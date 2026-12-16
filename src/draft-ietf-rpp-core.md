@@ -199,18 +199,27 @@ An RPP client MUST NOT follow a response with any other redirection status code,
 
 # Problem Detail Responses for Errors {#problem-detail}
 
-When an error occurs that prevents processing of the requested action, an RPP server MUST respond using a Problem Detail
-document [@!RFC9457] detailing what went wrong, or what was not acceptable to the server.
-The Problem Detail document is the representation of the Problem Detail Object, and its `errors` elements are the representation of the Error Object, both defined in [@!I-D.ietf-rpp-data-objects].
+When an error occurs that prevents processing of the requested operation, an RPP server MUST respond using a Problem Detail document [@!RFC9457] detailing what went wrong. The `type` field MUST be a URN with the fixed value `urn:ietf:params:rpp:error`. The response MUST contain an `rpp_errors` element, this is an array containing one or more Error Object(s) defined in [@!I-D.ietf-rpp-data-objects].
 
-The `errors` element lists the individual errors. Extensions MAY add data elements to the Error Object, and MAY define new Error Objects, as described in [@!I-D.ietf-rpp-data-objects]. For example, to indicate the account balance on a billing failure, the following Problem Detail response could be used:
+Problem Detail required members:
+
+`type`
+: (string) This field MUST always contain the fixed string value `urn:ietf:params:rpp:error` to indicate that this is an RPP Problem Detail response.
+
+`title`
+: (string) A short human-readable description of the Problem Detail type.
+
+`rpp_errors`
+: (array of Error Objects) MUST contain one or more Error Object or extension objects.
+
+RPP specifications or extensions MAY add extension fields to the Problem Detail or Error Object, to convey additional information about the causes of the error. Or define new Error Object subtypes that extend the base Error Object with additional fields, as needed. These extension fields can appear alongside the standard fields in the Problem Detail or Error Object. For example, to indicate the account balance on a billing failure, the following Problem Detail response, using extension fields `balance` and `action_cost`, could be used:
 
 ```json
 {
   "type": "urn:ietf:params:rpp:error",
   "title": "RPP Error",
-  "errors": [{
-    "type": "https://rpp.example/problems/billing/billing-failure",
+  "rpp_errors": [{
+    "@type": "error",
     "result": "02104",
     "reason": "Not enough balance on account to create domain",
     "balance": 10.0,
@@ -219,23 +228,24 @@ The `errors` element lists the individual errors. Extensions MAY add data elemen
 }
 ```
 
-Problem Detail response containing multiple errors for a domain create request using an invalid domain name (_$.example), JSONPaths are specified in the error objects to indicate which value in the request caused the error:
+Problem Detail response containing multiple errors for a domain create request using an invalid domain name (_$.example), JSONPaths are specified in the error objects to indicate which value in the request caused the error. There are two errors in this example, one for invalid characters and one for invalid length, the latter being an extension error.
 
 ```json
 {
   "type": "urn:ietf:params:rpp:error",
   "title": "RPP Error",
-  "errors": [{
-    "type": "https://rpp.example/problems/domains/domain-syntax",
+  "rpp_errors": [{
+    "@type": "error",
     "result": "02005",
     "paths": ["$.domain.name"],
     "reason": "Invalid character(s) in domain name"
   },
   {
-    "type": "https://rpp.example/problems/domains/domain-allowed-length",
+    "@type": "extensionError",
     "result": "02004",
     "paths": ["$.domain.name"],
-    "reason": "Domain name length must be between 3 and 63 characters"
+    "reason": "Domain name length must be between 3 and 63 characters",
+    "extension_field_example": "value"
   }]
 }
 ```
